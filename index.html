@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusAI — Unlimited Web Intelligence</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Library untuk merender format Markdown & pewarnaan kode -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Riwayat & Pengaturan -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo-glow">✦</div>
+        <div>
+          <h2>NexusAI</h2>
+          <span>Unlimited Edition</span>
+        </div>
+      </div>
+
+      <button class="btn-new-chat" id="new-chat-btn">+ Obrolan Baru</button>
+
+      <div class="sidebar-section">
+        <label>Mode Mesin AI</label>
+        <select id="engine-mode">
+          <option value="local">1. Lokal WebGPU (100% Offline & Unlimited)</option>
+          <option value="groq">2. Cloud Gratis — Groq API (Super Cepat)</option>
+          <option value="openrouter">3. Cloud Gratis — OpenRouter (:free)</option>
+        </select>
+      </div>
+
+      <!-- Panel Konfigurasi Mode Lokal -->
+      <div class="sidebar-section" id="local-config">
+        <label>Pilih Model Lokal</label>
+        <select id="local-model">
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 (1.5B - Cepat & Cerdas)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 (3B - Seimbang)</option>
+          <option value="Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 Coder (1.5B - Khusus Coding)</option>
+        </select>
+        <button class="btn-primary full-width" id="load-local-btn">Aktifkan AI Lokal</button>
+      </div>
+
+      <!-- Panel Konfigurasi Mode Cloud Gratis -->
+      <div class="sidebar-section hidden" id="cloud-config">
+        <label>API Key Gratis</label>
+        <input type="password" id="api-key-input" placeholder="Tempel API Key di sini..." />
+        <label style="margin-top:8px;">Nama Model</label>
+        <input type="text" id="cloud-model-input" value="llama-3.3-70b-versatile" />
+        <button class="btn-primary full-width" id="save-cloud-btn">Simpan Konfigurasi</button>
+      </div>
+
+      <div class="sidebar-section">
+        <label>Kepribadian AI (System Prompt)</label>
+        <textarea id="system-prompt" rows="3">Kamu adalah asisten AI tingkat lanjut yang cerdas, ringkas, dan ahli dalam pemrograman. Jawab menggunakan Bahasa Indonesia yang jelas.</textarea>
+      </div>
+
+      <div class="history-container">
+        <label>Riwayat Tersimpan</label>
+        <div id="history-list"></div>
+      </div>
+    </aside>
+
+    <!-- Area Chat Utama -->
+    <main class="chat-main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <div class="status-indicator">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Pilih mode AI di sidebar untuk memulai</span>
+        </div>
+        <button class="btn-ghost" id="clear-chat-btn">Hapus Layar</button>
+      </header>
+
+      <section class="chat-feed" id="chat-feed">
+        <div class="welcome-card">
+          <h1>Selamat Datang di NexusAI</h1>
+          <p>Platform AI tanpa batasan kuota. Pilih <strong>Mode Lokal WebGPU</strong> untuk menjalankan AI langsung di GPU perangkatmu tanpa internet, atau gunakan <strong>Mode Cloud Gratis</strong> untuk kecepatan maksimal di perangkat ringan.</p>
+        </div>
+      </section>
+
+      <footer class="composer-wrapper">
+        <form class="composer" id="chat-form">
+          <textarea id="prompt-input" placeholder="Tanyakan apa saja, minta buatkan kode, atau analisis masalah..." rows="1"></textarea>
+          <button type="submit" class="btn-send" id="send-btn">Kirim ➤</button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+  </html>
+  
