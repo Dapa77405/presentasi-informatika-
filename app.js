@@ -8,10 +8,11 @@ const state = {
   sessions: JSON.parse(localStorage.getItem("nexus_sessions") || "[]")
 };
 
-// Elemen DOM
 const el = {
   sidebar: document.getElementById("sidebar"),
+  backdrop: document.getElementById("sidebar-backdrop"),
   menuToggle: document.getElementById("menu-toggle"),
+  closeSidebar: document.getElementById("close-sidebar"),
   engineMode: document.getElementById("engine-mode"),
   localConfig: document.getElementById("local-config"),
   cloudConfig: document.getElementById("cloud-config"),
@@ -32,12 +33,23 @@ const el = {
   historyList: document.getElementById("history-list")
 };
 
-// Inisialisasi
+function openMenu() {
+  el.sidebar.classList.add("open");
+  el.backdrop.classList.add("active");
+}
+
+function closeMenu() {
+  el.sidebar.classList.remove("open");
+  el.backdrop.classList.remove("active");
+}
+
 function init() {
   renderHistory();
   el.apiKeyInput.value = localStorage.getItem("nexus_api_key") || "";
 
-  el.menuToggle.addEventListener("click", () => el.sidebar.classList.toggle("open"));
+  el.menuToggle.addEventListener("click", openMenu);
+  el.closeSidebar.addEventListener("click", closeMenu);
+  el.backdrop.addEventListener("click", closeMenu);
 
   el.engineMode.addEventListener("change", (e) => {
     state.mode = e.target.value;
@@ -55,18 +67,23 @@ function init() {
     }
   });
 
-  el.loadLocalBtn.addEventListener("click", initLocalEngine);
+  el.loadLocalBtn.addEventListener("click", async () => {
+    closeMenu();
+    await initLocalEngine();
+  });
+
   el.saveCloudBtn.addEventListener("click", () => {
     localStorage.setItem("nexus_api_key", el.apiKeyInput.value.trim());
     checkCloudReady();
+    closeMenu();
   });
 
-  el.newChatBtn.addEventListener("click", startNewChat);
-  el.clearChatBtn.addEventListener("click", () => {
-    state.messages = [];
-    el.chatFeed.innerHTML = "";
+  el.newChatBtn.addEventListener("click", () => {
+    startNewChat();
+    closeMenu();
   });
 
+  el.clearChatBtn.addEventListener("click", startNewChat);
   el.chatForm.addEventListener("submit", handleSendMessage);
 
   el.promptInput.addEventListener("keydown", (e) => {
@@ -86,22 +103,21 @@ function setStatus(ready, text) {
 function checkCloudReady() {
   const key = el.apiKeyInput.value.trim();
   if (key) {
-    setStatus(true, `Mode ${state.mode.toUpperCase()} Aktif (${el.cloudModelInput.value})`);
+    setStatus(true, `${state.mode.toUpperCase()} Aktif`);
   } else {
-    setStatus(false, "Masukkan API Key gratis di sidebar");
+    setStatus(false, "Masukkan API Key di menu ☰");
   }
 }
 
-// 1. Muat Model AI Lokal via WebGPU
 async function initLocalEngine() {
   if (!navigator.gpu) {
-    setStatus(false, "Browser tidak mendukung WebGPU. Gunakan Mode Cloud Gratis.");
+    setStatus(false, "HP/Browser ini belum support WebGPU. Pakai Groq API.");
     return;
   }
 
   const modelId = el.localModel.value;
   el.loadLocalBtn.disabled = true;
-  setStatus(false, "Mengunduh & memuat model lokal...");
+  setStatus(false, "Mengunduh model AI...");
 
   try {
     state.localEngine = await CreateMLCEngine(modelId, {
@@ -109,26 +125,24 @@ async function initLocalEngine() {
         setStatus(false, report.text);
       }
     });
-    setStatus(true, `AI Lokal Aktif: ${modelId}`);
+    setStatus(true, `AI Lokal Siap (${modelId.split("-")[0]})`);
   } catch (err) {
-    setStatus(false, `Gagal memuat model: ${err.message}`);
+    setStatus(false, `Gagal: ${err.message}`);
   } finally {
     el.loadLocalBtn.disabled = false;
   }
 }
 
-// 2. Kirim & Proses Pesan
 async function handleSendMessage(e) {
   e.preventDefault();
   const text = el.promptInput.value.trim();
   if (!text) return;
 
   if (!state.isReady) {
-    alert("Aktifkan AI Lokal atau masukkan API Key terlebih dahulu di sidebar!");
+    openMenu();
     return;
   }
 
-  // Hapus kartu sambutan jika ada
   const welcome = el.chatFeed.querySelector(".welcome-card");
   if (welcome) welcome.remove();
 
@@ -166,11 +180,9 @@ async function handleSendMessage(e) {
     aiBubble.textContent = `Terjadi kesalahan: ${err.message}`;
   } finally {
     el.sendBtn.disabled = false;
-    el.promptInput.focus();
   }
 }
 
-// 3. Koneksi ke Cloud API Gratis (Groq / OpenRouter)
 async function fetchCloudCompletion(messages) {
   const apiKey = el.apiKeyInput.value.trim();
   const model = el.cloudModelInput.value.trim();
@@ -221,15 +233,16 @@ function startNewChat() {
   state.messages = [];
   el.chatFeed.innerHTML = `
     <div class="welcome-card">
-      <h1>Obrolan Baru Dimulai</h1>
-      <p>Silakan ketik pertanyaan atau perintah coding di bawah.</p>
+      <div class="welcome-icon">✦</div>
+      <h1>Obrolan Baru</h1>
+      <p>Tulis pertanyaan atau perintah coding di kolom bawah.</p>
     </div>`;
 }
 
 function saveCurrentSession(title) {
   state.sessions.unshift({
     id: Date.now(),
-    title: title.slice(0, 32) + (title.length > 32 ? "..." : ""),
+    title: title.slice(0, 30) + (title.length > 30 ? "..." : ""),
     messages: [...state.messages]
   });
   state.sessions = state.sessions.slice(0, 15);
@@ -247,10 +260,10 @@ function renderHistory() {
       state.messages = [...session.messages];
       el.chatFeed.innerHTML = "";
       state.messages.forEach((m) => appendMessage(m.role, m.content));
+      closeMenu();
     };
     el.historyList.appendChild(item);
   });
 }
 
 init();
-            
